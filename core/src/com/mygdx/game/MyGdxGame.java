@@ -1,42 +1,53 @@
 package com.mygdx.game;
 
-import com.badlogic.gdx.ApplicationAdapter;
+import static com.mygdx.game.GameSettings.POSITION_ITERATIONS;
+import static com.mygdx.game.GameSettings.STEP_TIME;
+import static com.mygdx.game.GameSettings.VELOCITY_ITERATIONS;
+
 import com.badlogic.gdx.Game;
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.utils.ScreenUtils;
-import com.mygdx.game.screens.GameSettings;
-import com.mygdx.game.screens.ScreenGame;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.physics.box2d.Box2D;
+import com.badlogic.gdx.physics.box2d.World;
+import com.mygdx.game.screens.GameScreen;
 
 public class MyGdxGame extends Game {
-	public SpriteBatch batch;
-	public OrthographicCamera camera;
+    public SpriteBatch batch;
+    public OrthographicCamera camera;
+    public GameScreen gameScreen;
+    float accumulator = 0;
 
 
-	public ScreenGame screenGame;
-//	public ScreenRestart screenRestart;
-//	public ScreenMenu screenMenu;
+  public World world;
+    public void stepWorld() {
+        float delta = Gdx.graphics.getDeltaTime();
+        accumulator += delta;
 
-	@Override
-	public void create () {
-		batch = new SpriteBatch();
-		camera = new OrthographicCamera();
-		camera.setToOrtho(false, GameSettings.SCREEN_WIDTH, GameSettings.SCREEN_HEIGHT);
-//		screenGame = new ScreenGame(this);
+        if (accumulator >= STEP_TIME) {
+            accumulator -= STEP_TIME;
+            world.step(STEP_TIME, VELOCITY_ITERATIONS, POSITION_ITERATIONS);
+        }
+    }
+
+    @Override
+    public void create() {
+        Box2D.init();
+        world = new World(new Vector2(0, 0), true);
+        world.step(STEP_TIME, VELOCITY_ITERATIONS, POSITION_ITERATIONS);
+
+        batch = new SpriteBatch();
+        camera = new OrthographicCamera();
+        camera.setToOrtho(false, GameSettings.SCREEN_WIDTH, GameSettings.SCREEN_HEIGHT);
+        gameScreen = new GameScreen(this);
 //		screenMenu = new ScreenMenu(this);
 //		screenRestart = new ScreenRestart(this);
+        setScreen(gameScreen);
+    }
 
-		setScreen(screenGame);
-
-	}
-
-
-
-	@Override
-	public void dispose () {
-
-
-		batch.dispose();
-	}
+    @Override
+    public void dispose() {
+        batch.dispose();
+    }
 }
